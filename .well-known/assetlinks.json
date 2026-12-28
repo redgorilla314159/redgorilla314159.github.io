@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.redgorilla314159.twa",
+        "sha256_cert_fingerprints": ["57:3C:55:AA:92:97:18:BD:30:57:BF:EB:BB:E3:41:E2:62:96:5A:2C:D6:2B:88:39:53:82:20:18:F5:3D:FF:A3"]
+      }
+    }]
