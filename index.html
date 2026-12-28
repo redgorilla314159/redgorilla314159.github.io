@@ -18,8 +18,8 @@ h1{font:700 2.5rem Georgia,serif;margin:0}
 .row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
 select,.act{font:inherit;color:var(--ink);background:transparent;border:2px solid var(--stone);border-radius:.5rem;padding:.5rem .75rem}
 .act:disabled{opacity:.4}
-.heap{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;min-height:3rem;margin:.75rem 0}
-.stone{width:2.6rem;height:2.3rem;border:0;border-radius:48% 52% 45% 55%;background:var(--stone);cursor:pointer}
+.heap{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:.4rem;min-height:3rem;margin:.75rem 0}
+.stone{flex:0 1 2.6rem;min-width:0;padding:0;aspect-ratio:1.13;border:0;border-radius:48% 52% 45% 55%;background:var(--stone);cursor:pointer}
 .stone.sel{background:var(--pick)}
 #status{font-weight:600;text-align:center}
 </style>
