@@ -19,7 +19,7 @@ h1{font:700 2.5rem Georgia,serif;margin:0}
 select,.act{font:inherit;color:var(--ink);background:transparent;border:2px solid var(--stone);border-radius:.5rem;padding:.5rem .75rem}
 .act:disabled{opacity:.4}
 .heap{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:.4rem;min-height:3rem;margin:.75rem 0}
-.stone{flex:0 1 1.8rem;min-width:0;position:relative;width:1.8rem;height:4rem;padding:0;border:0;background:none;cursor:pointer}
+.stone{flex:0 1 1.8rem;min-width:0;position:relative;width:1.8rem;height:clamp(2.4rem,8vh,4rem);padding:0;border:0;background:none;cursor:pointer}
 .stone::before,.stone::after{content:"";position:absolute;left:50%;transform:translateX(-50%)}
 .stone::before{top:.5rem;bottom:0;width:.45rem;border-radius:.2rem;background:var(--stone)}
 .stone::after{top:0;width:.75rem;height:1rem;border-radius:50%;background:var(--stone)}
@@ -27,11 +27,18 @@ select,.act{font:inherit;color:var(--ink);background:transparent;border:2px soli
 #status{font-weight:600;text-align:center}
 label{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:.75rem 0}
 #score{font-weight:700;text-align:center;font-size:1.25rem}
+h2{font-size:1rem;margin:0;font-weight:500}
+h2 b{font:700 1.4rem Georgia,serif}
+main{padding-top:.75rem;padding-bottom:.5rem}
+#game p{margin:.4rem 0}
+#game .row{margin:.4rem 0}
+#game .heap{margin:.5rem 0;min-height:0}
+#game .act{padding:.35rem .6rem}
 </style>
 </head>
 <body>
 <main>
-<h1>Nim</h1>
+<h1 id="title">Nim</h1>
 <section id="setup">
 <p>Players take turns removing one or more sticks from a single heap.</p>
 <p><b>Misère:</b> whoever takes the last stick loses (the usual game).<br><b>Normal:</b> whoever takes the last stick wins.</p>
@@ -41,9 +48,9 @@ label{display:flex;justify-content:space-between;align-items:center;gap:1rem;mar
 <div class="row"><button class="act" id="ok">OK</button></div>
 </section>
 <section id="game" hidden>
+<h2><b>Nim:</b> Tap a stick to select it and those to its right, then end your turn.</h2>
 <p id="info"></p>
 <p id="score"></p>
-<p>Tap a stick to select it and those to its right, then end your turn.</p>
 <p id="status" aria-live="polite"></p>
 <div id="board"></div>
 <div class="row">
@@ -148,6 +155,7 @@ $("new").onclick = newGame;
 function show(playing) {
   clearTimeout(timer);
   $("setup").hidden = playing;
+  $("title").hidden = playing;
   $("game").hidden = !playing;
 }
 $("ok").onclick = () => {
