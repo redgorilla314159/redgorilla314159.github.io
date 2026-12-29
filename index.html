@@ -19,34 +19,52 @@ h1{font:700 2.5rem Georgia,serif;margin:0}
 select,.act{font:inherit;color:var(--ink);background:transparent;border:2px solid var(--stone);border-radius:.5rem;padding:.5rem .75rem}
 .act:disabled{opacity:.4}
 .heap{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:.4rem;min-height:3rem;margin:.75rem 0}
-.stone{flex:none;position:relative;width:1.8rem;height:4rem;padding:0;border:0;background:none;cursor:pointer}
+.stone{flex:0 1 1.8rem;min-width:0;position:relative;width:1.8rem;height:4rem;padding:0;border:0;background:none;cursor:pointer}
 .stone::before,.stone::after{content:"";position:absolute;left:50%;transform:translateX(-50%)}
 .stone::before{top:.5rem;bottom:0;width:.45rem;border-radius:.2rem;background:var(--stone)}
 .stone::after{top:0;width:.75rem;height:1rem;border-radius:50%;background:var(--stone)}
 .stone.sel::before,.stone.sel::after{background:var(--pick)}
 #status{font-weight:600;text-align:center}
+label{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:.75rem 0}
+#score{font-weight:700;text-align:center;font-size:1.25rem}
 </style>
 </head>
 <body>
 <main>
 <h1>Nim</h1>
+<section id="setup">
+<p>Players take turns removing one or more sticks from a single heap.</p>
+<p><b>Misère:</b> whoever takes the last stick loses (the usual game).<br><b>Normal:</b> whoever takes the last stick wins.</p>
+<label>Type of game<select id="rule"><option value="misere">Misère</option><option value="normal">Normal</option></select></label>
+<label>Number of heaps<select id="size"><option value="3,5">2</option><option value="3,5,7" selected>3</option><option value="1,4,5,7">4</option><option value="1,3,5,7,9">5</option></select></label>
+<label>Opponent<select id="mode"><option value="easy">Easy computer</option><option value="hard" selected>Hard computer</option><option value="two">Two players</option></select></label>
+<div class="row"><button class="act" id="ok">OK</button></div>
+</section>
+<section id="game" hidden>
+<p id="info"></p>
+<p id="score"></p>
 <p>Tap a stick to select it and those to its right, then end your turn.</p>
-<div class="row">
-<select id="mode" aria-label="Opponent"><option value="easy">Easy computer</option><option value="hard" selected>Hard computer</option><option value="two">Two players</option></select>
-<select id="rule" aria-label="Rule"><option value="normal">Last stick wins</option><option value="misere">Last stick loses</option></select>
-<select id="size" aria-label="Heaps"><option>3,5,7</option><option>1,3,5,7</option><option>4,6,8</option></select>
-</div>
 <p id="status" aria-live="polite"></p>
 <div id="board"></div>
 <div class="row">
 <button class="act" id="end">End turn</button>
 <button class="act" id="hint">Hint</button>
 <button class="act" id="new">New game</button>
+<button class="act" id="back">Back</button>
 </div>
+</section>
 </main>
 <script>
 const $ = id => document.getElementById(id);
 let heaps, player, pick, over, timer;
+// Wins for each side; kept in memory only, so closing the app clears them
+const tally = { computer: [0, 0], two: [0, 0] };
+
+function showScore() {
+  const two = !vsComputer();
+  const [a, b] = tally[two ? "two" : "computer"];
+  $("score").textContent = two ? `Player 1: ${a} | Player 2: ${b}` : `Wins: ${a} | Losses: ${b}`;
+}
 
 // Returns {heap, take} for the best move (random if the position is lost)
 function bestMove() {
@@ -80,6 +98,8 @@ function play({ heap, take }) {
   if (heaps.every(h => h === 0)) {
     over = true;
     const winner = $("rule").value === "misere" ? 1 - player : player;
+    tally[vsComputer() ? "computer" : "two"][winner]++;
+    showScore();
     render(name(winner) === "You" ? "You win!" : name(winner) + " wins!");
     return;
   }
@@ -125,8 +145,22 @@ function newGame() {
 $("end").onclick = () => play(pick);
 $("hint").onclick = () => { pick = bestMove(); render(); };
 $("new").onclick = newGame;
-["mode", "rule", "size"].forEach(id => $(id).onchange = newGame);
-newGame();
+function show(playing) {
+  clearTimeout(timer);
+  $("setup").hidden = playing;
+  $("game").hidden = !playing;
+}
+$("ok").onclick = () => {
+  history.pushState(null, "", "#game");
+  show(true);
+  const text = id => $(id).selectedOptions[0].text;
+  $("info").textContent = `${text("rule")} game · ${text("size")} heaps · ${text("mode")}`;
+  showScore();
+  newGame();
+};
+$("back").onclick = () => history.back();
+window.onpopstate = () => show(location.hash === "#game" && !!heaps);
+if (location.hash) history.replaceState(null, "", location.pathname);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
