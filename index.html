@@ -6,7 +6,7 @@
 <title>Nim</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#142024">
-<meta name="claude:search" content="A playable Nim game where players take stones from heaps. Play against the computer or a friend, with normal or misère rules.">
+<meta name="claude:search" content="A playable Nim game where players take sticks from heaps. Play against the computer or a friend, with normal or misère rules.">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#e7ece9;--ink:#17262b;--stone:#4d6a73;--pick:#c2477a}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#142024;--ink:#e4eeeb;--stone:#8fb0b6;--pick:#f07aa8;color-scheme:dark}}
@@ -19,18 +19,21 @@ h1{font:700 2.5rem Georgia,serif;margin:0}
 select,.act{font:inherit;color:var(--ink);background:transparent;border:2px solid var(--stone);border-radius:.5rem;padding:.5rem .75rem}
 .act:disabled{opacity:.4}
 .heap{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:.4rem;min-height:3rem;margin:.75rem 0}
-.stone{flex:0 1 2.6rem;min-width:0;padding:0;aspect-ratio:1.13;border:0;border-radius:48% 52% 45% 55%;background:var(--stone);cursor:pointer}
-.stone.sel{background:var(--pick)}
+.stone{flex:none;position:relative;width:1.8rem;height:4rem;padding:0;border:0;background:none;cursor:pointer}
+.stone::before,.stone::after{content:"";position:absolute;left:50%;transform:translateX(-50%)}
+.stone::before{top:.5rem;bottom:0;width:.45rem;border-radius:.2rem;background:var(--stone)}
+.stone::after{top:0;width:.75rem;height:1rem;border-radius:50%;background:var(--stone)}
+.stone.sel::before,.stone.sel::after{background:var(--pick)}
 #status{font-weight:600;text-align:center}
 </style>
 </head>
 <body>
 <main>
 <h1>Nim</h1>
-<p>Tap a stone to select it and those to its right, then end your turn.</p>
+<p>Tap a stick to select it and those to its right, then end your turn.</p>
 <div class="row">
 <select id="mode" aria-label="Opponent"><option value="easy">Easy computer</option><option value="hard" selected>Hard computer</option><option value="two">Two players</option></select>
-<select id="rule" aria-label="Rule"><option value="normal">Last stone wins</option><option value="misere">Last stone loses</option></select>
+<select id="rule" aria-label="Rule"><option value="normal">Last stick wins</option><option value="misere">Last stick loses</option></select>
 <select id="size" aria-label="Heaps"><option>3,5,7</option><option>1,3,5,7</option><option>4,6,8</option></select>
 </div>
 <p id="status" aria-live="polite"></p>
@@ -101,7 +104,7 @@ function render(message) {
     for (let s = 0; s < count; s++) {
       const b = document.createElement("button");
       b.className = "stone" + (pick && pick.heap === h && s >= count - pick.take ? " sel" : "");
-      b.ariaLabel = `Heap ${h + 1}, stone ${s + 1}`;
+      b.ariaLabel = `Heap ${h + 1}, stick ${s + 1}`;
       b.disabled = locked;
       b.onclick = () => { pick = { heap: h, take: count - s }; render(); };
       row.appendChild(b);
