@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Last Matchstick</title>
+<meta name="claude:search" content="A matchstick take-away game, a version of Nim. Play against the computer or another person, choosing how many sticks there are and how many may be taken per turn. The last stick loses.">
+<style>
+:root{color-scheme:light;--bg:#e8f0f4;--card:#fff;--ink:#14304a;--wood:#d9a45b;--head:#c8372d;--line:#b9ccd8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10202e;--card:#1a3042;--ink:#e8f2f8;--line:#38566c;--head:#ef6257}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10202e;--card:#1a3042;--ink:#e8f2f8;--line:#38566c;--head:#ef6257}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+h1{font:700 2rem Georgia,serif;margin:0 0 12px}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-size:.85rem}
+select,input,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;box-sizing:border-box}
+button{cursor:pointer;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--head)}
+.row{display:flex;gap:8px;margin:10px 0}
+#status{font-size:1.15rem;font-weight:600;min-height:3em;margin:14px 0 4px}
+#pile{display:flex;flex-wrap:wrap;gap:8px 7px;background:var(--card);border-radius:12px;padding:16px;min-height:70px}
+.m{width:6px;height:46px;background:var(--wood);border-radius:2px;position:relative}
+.m:before{content:"";position:absolute;top:-4px;left:-2px;width:10px;height:14px;border-radius:50%;background:var(--head)}
+#takes button{min-width:44px}
+#takes{flex-wrap:wrap}#takes button{width:auto;flex:1}
+</style></head><body><main>
+<p><a href="./" style="color:inherit">← Back to Nim</a></p>
+<h1>Last Matchstick</h1>
+<p>Take turns. Whoever takes the last stick loses.</p>
+<div class="set">
+<label>Opponent<select id="mode"><option value="easy">Computer, easy</option><option value="hard">Computer, clever</option><option value="two">Another player</option></select></label>
+<label>Who starts<select id="first"><option value="0">Player 1 (you)</option><option value="1">Opponent</option></select></label>
+<label>Sticks (2–99)<input id="n" type="number" min="2" max="99" value="18"></label>
+<label>Take 1 to<input id="k" type="number" min="1" max="12" value="4"></label>
+</div>
+<div class="row"><button id="new">Start new game</button><button id="rand">Surprise me</button></div>
+<div id="status" aria-live="polite"></div>
+<div id="pile"></div>
+<div class="row" id="takes"></div>
+<button id="hint">Show hint</button>
+<p id="tip" aria-live="polite"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let n,k,turn,mode,timer,last;
+const name=p=>mode=="two"?"Player "+(p+1):(p?"Computer":"You");
+const clamp=(el,a,b)=>el.value=Math.min(b,Math.max(a,Math.round(+el.value)||a));
+function start(){
+ clearTimeout(timer);n=clamp($("n"),2,99);k=clamp($("k"),1,12);mode=$("mode").value;turn=+$("first").value;last="";draw();
+}
+function draw(){
+ $("tip").textContent="";
+ $("pile").innerHTML='<div class="m"></div>'.repeat(n);
+ const cpu=mode!="two"&&turn==1;
+ let s;
+ if(n==0){const w=1-turn;s=last+" "+(mode!="two"?(w==0?"You win!":"The computer wins."):name(w)+" wins!");}
+ else s=last+" "+n+(n==1?" stick":" sticks")+" left. "+(cpu?"Computer is thinking…":mode=="two"?name(turn)+"’s turn.":"Your turn.");
+ $("status").textContent=s;
+ $("takes").innerHTML="";
+ for(let i=1;i<=k;i++){const b=document.createElement("button");b.textContent="Take "+i;b.disabled=i>n||n==0||cpu;b.onclick=()=>take(i);$("takes").append(b);}
+ $("hint").disabled=n==0||cpu;
+ if(cpu&&n>0)timer=setTimeout(computer,1200);
+}
+function take(i){
+ last=name(turn)+" took "+i+".";n-=i;
+ if(n>0){turn=1-turn;}else{turn=turn;}
+ if(n==0){const w=1-turn;$("pile").innerHTML="";draw();return;}
+ draw();
+}
+function computer(){
+ let m=(n-1)%(k+1);
+ if(mode=="easy"||m==0)m=1+Math.floor(Math.random()*Math.min(k,Math.max(1,n-1)));
+ take(m);
+}
+$("hint").onclick=()=>{const m=(n-1)%(k+1);$("tip").textContent=m?"Take "+m+", leaving "+(n-m)+". Then make each round add up to "+(k+1)+".":"No winning move now. Take 1 and hope for a slip.";};
+$("new").onclick=start;
+$("rand").onclick=()=>{$("n").value=10+Math.floor(Math.random()*90);$("k").value=2+Math.floor(Math.random()*8);start();};
+start();
+</script></body></html>
